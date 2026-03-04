@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Board Exam Remuneration System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📊 Dashboard</h2>
+    <p>Overview of your remuneration system</p>
+</div>
+
+<!-- Summary Cards -->
+<div class="cards-row">
+    <div class="stat-card card-blue">
+        <div class="card-icon">👨‍🏫</div>
+        <div class="card-label">Total Examiners</div>
+        <div class="card-value">{{ stats.total_examiners }}</div>
+    </div>
+    <div class="stat-card card-purple">
+        <div class="card-icon">📝</div>
+        <div class="card-label">Scripts Evaluated</div>
+        <div class="card-value">{{ "{:,}".format(stats.total_scripts) }}</div>
+    </div>
+    <div class="stat-card card-green">
+        <div class="card-icon">💰</div>
+        <div class="card-label">Total Payments</div>
+        <div class="card-value">₹{{ "{:,.2f}".format(stats.total_payments) }}</div>
+    </div>
+    <div class="stat-card card-pink">
+        <div class="card-icon">📅</div>
+        <div class="card-label">Recent Evaluations</div>
+        <div class="card-value">{{ recent|length }}</div>
+    </div>
+</div>
+
+<!-- Recent Evaluations -->
+<div class="table-container">
+    <div class="table-header">
+        <h3>🕒 Recent Evaluations</h3>
+    </div>
+    {% if recent %}
+    <table>
+        <thead>
+            <tr>
+                <th>Examiner</th>
+                <th>Subject</th>
+                <th>Scripts</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ev in recent %}
+            <tr>
+                <td>{{ ev.examiner_name }}</td>
+                <td>{{ ev.subject }}</td>
+                <td>{{ ev.scripts_evaluated }}</td>
+                <td>{{ ev.evaluation_date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No evaluations yet. Start by adding examiners and recording evaluations.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Remuneration — Board Exam Remuneration System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>💰 Remuneration Calculation</h2>
+    <p>Payment rate: {{ format_currency(rate) }} per script</p>
+</div>
+
+<!-- Action buttons -->
+<div style="display: flex; gap: 12px; margin-bottom: 24px;">
+    <a href="/remuneration" class="btn btn-blue">🔄 Refresh</a>
+    <form action="/remuneration/generate" method="POST" style="display:inline;"
+        onsubmit="return confirm('Generate payment records for all examiners?')">
+        <button type="submit" class="btn btn-primary">💳 Generate All Payments</button>
+    </form>
+</div>
+
+<!-- Summary Cards -->
+<div class="cards-row" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="stat-card card-blue">
+        <div class="card-icon">📝</div>
+        <div class="card-label">Total Scripts</div>
+        <div class="card-value">{{ "{:,}".format(total_scripts) }}</div>
+    </div>
+    <div class="stat-card card-green">
+        <div class="card-icon">💰</div>
+        <div class="card-label">Total Payment</div>
+        <div class="card-value">{{ format_currency(total_payment) }}</div>
+    </div>
+    <div class="stat-card card-purple">
+        <div class="card-icon">👨‍🏫</div>
+        <div class="card-label">Examiners</div>
+        <div class="card-value">{{ data|length }}</div>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="table-container">
+    <div class="table-header">
+        <h3>📊 Remuneration Breakdown</h3>
+    </div>
+    {% if data %}
+    <table>
+        <thead>
+            <tr>
+                <th>Examiner</th>
+                <th>Subject</th>
+                <th>Scripts Evaluated</th>
+                <th>Rate/Script</th>
+                <th>Total Payment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td><strong>{{ row.examiner_name }}</strong></td>
+                <td>{{ row.subject }}</td>
+                <td>{{ "{:,}".format(row.total_scripts) }}</td>
+                <td>{{ format_currency(row.rate) }}</td>
+                <td style="color: #3fb950; font-weight: 600;">{{ format_currency(row.total_payment) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No evaluations to calculate. Add evaluations first via the <a href="/evaluations"
+                style="color: #58a6ff;">Evaluation Entry</a> page.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

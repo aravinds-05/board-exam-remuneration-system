@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Evaluation Entry — Board Exam Remuneration System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📝 Evaluation Entry</h2>
+    <p>Record examiner script evaluations</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 24px;">
+    <!-- Form -->
+    <div class="form-card" style="margin-bottom: 0;">
+        <h3>📋 New Evaluation</h3>
+        <form action="/evaluations/add" method="POST">
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                <div class="form-group">
+                    <label>Examiner *</label>
+                    <select name="examiner_id" required>
+                        <option value="">Select examiner...</option>
+                        {% for id, name in examiners %}
+                        <option value="{{ id }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Scripts Evaluated *</label>
+                    <input type="number" name="scripts" min="1" placeholder="e.g. 150" required>
+                </div>
+                <div class="form-group">
+                    <label>Evaluation Date *</label>
+                    <input type="date" name="date" value="{{ today }}" required>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">✅ Save Evaluation</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Info -->
+    <div class="info-card" style="margin-bottom: 0; height: fit-content;">
+        <strong>ℹ️ Quick Guide</strong><br><br>
+        1. Select an examiner from the dropdown<br>
+        2. Enter the number of scripts evaluated<br>
+        3. Set the evaluation date<br>
+        4. Click Save Evaluation<br><br>
+        💡 Examiners must be added first via the <a href="/examiners" style="color: #58a6ff;">Examiner Management</a>
+        section.
+    </div>
+</div>
+
+<!-- History -->
+<div class="table-container">
+    <div class="table-header">
+        <h3>🕒 Evaluation History</h3>
+        <span style="color: #8b949e; font-size: 13px;">{{ evaluations|length }} record(s)</span>
+    </div>
+    {% if evaluations %}
+    <table>
+        <thead>
+            <tr>
+                <th>Examiner</th>
+                <th>Subject</th>
+                <th>Scripts</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ev in evaluations %}
+            <tr>
+                <td><strong>{{ ev.examiner_name }}</strong></td>
+                <td>{{ ev.subject }}</td>
+                <td>{{ ev.scripts_evaluated }}</td>
+                <td>{{ ev.evaluation_date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No evaluations recorded yet. Use the form above to add your first evaluation.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

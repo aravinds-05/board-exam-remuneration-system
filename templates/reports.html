@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Reports — Board Exam Remuneration System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📊 Reports</h2>
+    <p>Generate and export detailed reports</p>
+</div>
+
+<!-- Filters -->
+<div class="form-card">
+    <h3>🔍 Filters</h3>
+    <form action="/reports" method="GET">
+        <div class="filters-bar">
+            <div class="form-group">
+                <label>Examiner</label>
+                <select name="examiner">
+                    <option value="All" {{ 'selected' if filters.examiner=='All' }}>All Examiners</option>
+                    {% for name in examiner_names %}
+                    <option value="{{ name }}" {{ 'selected' if filters.examiner==name }}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <select name="subject">
+                    <option value="All" {{ 'selected' if filters.subject=='All' }}>All Subjects</option>
+                    {% for s in subjects %}
+                    <option value="{{ s }}" {{ 'selected' if filters.subject==s }}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Date From</label>
+                <input type="date" name="date_from" value="{{ filters.date_from }}">
+            </div>
+            <div class="form-group">
+                <label>Date To</label>
+                <input type="date" name="date_to" value="{{ filters.date_to }}">
+            </div>
+            <button type="submit" class="btn btn-blue" style="margin-bottom: 2px;">📋 Generate Report</button>
+        </div>
+    </form>
+
+    <!-- Export buttons -->
+    <div style="display: flex; gap: 10px;">
+        <a href="/reports/export/csv?examiner={{ filters.examiner }}&subject={{ filters.subject }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}"
+            class="btn btn-primary">📁 Export CSV</a>
+        <a href="/reports/export/excel?examiner={{ filters.examiner }}&subject={{ filters.subject }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}"
+            class="btn btn-purple">📊 Export Excel</a>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="table-container">
+    <div class="table-header">
+        <h3>📋 Report Results</h3>
+        <span style="color: #8b949e; font-size: 13px;">{{ data|length }} record(s)</span>
+    </div>
+    {% if data %}
+    <table>
+        <thead>
+            <tr>
+                <th>Examiner</th>
+                <th>Subject</th>
+                <th>Total Scripts</th>
+                <th>Total Payment</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td><strong>{{ row.examiner_name }}</strong></td>
+                <td>{{ row.subject }}</td>
+                <td>{{ "{:,}".format(row.total_scripts) }}</td>
+                <td style="color: #3fb950; font-weight: 600;">{{ format_currency(row.total_payment) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No data found for the selected filters.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
